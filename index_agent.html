@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>삼성생명 여신심사 보조(데모)</title>
+    <style>
+      :root {
+        --bg: #f1ebe2;
+        --panel: rgba(255, 255, 255, 0.52);
+        --ink: #111214;
+        --muted: rgba(17, 18, 20, 0.62);
+        --line: rgba(17, 18, 20, 0.12);
+        --accent: #2f74ff;
+        --good: #2d8555;
+        --warn: #c17b15;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; color: var(--ink); background:
+        radial-gradient(circle at 15% 18%, rgba(255,255,255,.96), transparent 22%),
+        radial-gradient(circle at 82% 18%, rgba(47,116,255,.12), transparent 18%),
+        radial-gradient(circle at 70% 78%, rgba(242,181,108,.16), transparent 18%),
+        linear-gradient(180deg, #f5efe7 0%, #e8dfd4 100%);
+        overflow-x: hidden;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+      .page { min-height: 100vh; padding: 18px; }
+      .shell { width: min(1440px, 100%); margin: 0 auto; }
+      .topbar { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:center; padding: 4px 0 16px; }
+      .brand { display:inline-flex; align-items:center; gap:10px; font-weight:650; letter-spacing:-.06em; font-size:clamp(1rem,1.4vw,1.35rem); }
+      .brand-mark { width:10px; height:10px; border-radius:999px; background:var(--ink); box-shadow:0 0 0 6px rgba(17,18,20,.06); }
+      .meta { display:flex; flex-wrap:wrap; gap:10px; justify-content:flex-end; color:var(--muted); font-size:.86rem; }
+      .pill { padding:10px 14px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.28); backdrop-filter:blur(12px); }
+      .hero { display:grid; grid-template-columns:minmax(0,1.22fr) minmax(260px,.78fr); gap:24px; align-items:start; padding: 10px 0 8px; }
+      .eyebrow { display:inline-flex; padding:10px 14px; border:1px solid var(--line); border-radius:999px; background:rgba(255,255,255,.34); backdrop-filter:blur(10px); color:var(--muted); font-size:.84rem; letter-spacing:.04em; text-transform:uppercase; }
+      h1 { margin:16px 0 10px; font-size:clamp(2.7rem,6vw,6.4rem); line-height:.92; letter-spacing:-.07em; max-width:8.5ch; }
+      .lede { margin:0; max-width:40ch; color:var(--muted); font-size:clamp(1rem,1.5vw,1.14rem); line-height:1.65; }
+      .aside { display:grid; gap:14px; }
+      .card { padding:18px; border:1px solid var(--line); border-radius:24px; background:
+        linear-gradient(180deg, rgba(255,255,255,.66), rgba(255,255,255,.34)),
+        radial-gradient(circle at 20% 20%, rgba(47,116,255,.08), transparent 30%);
+        box-shadow:0 18px 48px rgba(17,18,20,.06);
+      }
+      .card .label { color:var(--muted); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; }
+      .card strong { display:block; margin-top:10px; font-size:1.1rem; line-height:1.45; letter-spacing:-.04em; }
+      .card p { margin:12px 0 0; color:var(--muted); line-height:1.6; font-size:.95rem; }
+      .workspace { margin-top:10px; }
+      .search { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:12px; padding:18px; border-radius:30px; border:1px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.62), rgba(255,255,255,.34)); box-shadow: inset 0 1px 0 rgba(255,255,255,.72), 0 20px 60px rgba(17,18,20,.06); }
+      .field { display:grid; gap:10px; }
+      .field label { font-size:.84rem; color:var(--muted); }
+      .input-wrap { display:flex; align-items:center; min-height:64px; padding:10px 12px; border:1px solid rgba(17,18,20,.18); border-radius:22px; background:rgba(255,255,255,.58); }
+      .input-wrap input { width:100%; border:0; outline:none; background:transparent; color:var(--ink); font-size:1.02rem; font-weight:600; letter-spacing:-.03em; }
+      .input-wrap input::placeholder { color:rgba(17,18,20,.35); }
+      .button { min-width:148px; min-height:64px; padding:0 18px; border:0; border-radius:22px; background:linear-gradient(135deg, #111214 0%, #23262f 100%); color:#fff; font-size:1rem; font-weight:650; cursor:pointer; box-shadow:0 18px 36px rgba(17,18,20,.18); }
+      .status { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:10px; color:var(--muted); font-size:.9rem; }
+      .results { margin-top:16px; display:grid; grid-template-columns:minmax(0,1.15fr) minmax(320px,.85fr); gap:16px; }
+      .result-card { min-height:360px; padding:20px; border-radius:30px; border:1px solid rgba(17,18,20,.12); background: linear-gradient(180deg, rgba(255,255,255,.60), rgba(255,255,255,.32)); box-shadow: inset 0 1px 0 rgba(255,255,255,.64), 0 22px 56px rgba(17,18,20,.06); }
+      .result-head { display:flex; justify-content:space-between; gap:14px; align-items:end; margin-bottom:14px; }
+      .result-head h2 { margin:0; font-size:clamp(1.28rem,2vw,1.72rem); letter-spacing:-.05em; }
+      .result-head span { color:var(--muted); font-size:.9rem; }
+      .mini-note { margin:10px 0 0; color:var(--muted); line-height:1.6; font-size:.92rem; }
+      .table { margin-top:16px; border-radius:24px; overflow:hidden; border:1px solid rgba(17,18,20,.12); background:rgba(255,255,255,.32); }
+      .row, .headrow { display:grid; grid-template-columns:1.4fr repeat(4, minmax(0,1fr)); }
+      .headrow { background:rgba(17,18,20,.04); color:var(--muted); font-size:.78rem; letter-spacing:.08em; text-transform:uppercase; }
+      .row { border-top:1px solid rgba(17,18,20,.08); background:rgba(255,255,255,.34); font-size:.96rem; }
+      .headrow div, .row div { padding:14px 12px; border-right:1px solid rgba(17,18,20,.08); }
+      .headrow div:last-child, .row div:last-child { border-right:0; }
+      .row .label { font-weight:650; letter-spacing:-.03em; }
+      .muted-pill { color:var(--muted); }
+      .stack { display:grid; gap:12px; }
+      .assessment { padding:18px; border-radius:24px; border:1px solid rgba(17,18,20,.12); background: linear-gradient(180deg, rgba(255,255,255,.66), rgba(255,255,255,.34)); }
+      .tag { display:inline-flex; padding:8px 12px; border:1px solid rgba(17,18,20,.10); border-radius:999px; font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); background:rgba(255,255,255,.3); }
+      .assessment h3 { margin:12px 0 8px; font-size:1.12rem; letter-spacing:-.04em; }
+      .assessment p { margin:0; color:var(--muted); line-height:1.6; font-size:.94rem; }
+      .metrics { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; margin-top:14px; }
+      .metric { padding:12px; border-radius:18px; border:1px solid rgba(17,18,20,.10); background:rgba(255,255,255,.42); }
+      .metric .key { color:var(--muted); font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; }
+      .metric .value { display:block; margin-top:8px; font-size:1.08rem; font-weight:700; letter-spacing:-.04em; }
+      .good .value { color:var(--good); } .warn .value { color:var(--warn); }
+      .footer-note { margin-top:14px; color:var(--muted); font-size:.84rem; line-height:1.55; }
+      @media (max-width:1100px) { .hero, .results, .search { grid-template-columns:1fr; } .button { width:100%; } }
+      @media (max-width:720px) {
+        .page { padding:14px; }
+        .results { grid-template-columns:1fr; }
+        .row, .headrow { grid-template-columns:1fr; }
+        .headrow div, .row div { border-right:0; border-bottom:1px solid rgba(17,18,20,.08); }
+        .headrow div:last-child, .row div:last-child { border-bottom:0; }
+        .metrics { grid-template-columns:1fr; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="shell">
+        <header class="topbar">
+          <div class="brand"><span class="brand-mark"></span><span>삼성생명 여신심사 보조(데모)</span></div>
+          <div class="meta">
+            <span class="pill">공개 상장사 전용 가상 데모</span>
+            <span class="pill">KRX 데이터 제외</span>
+            <span class="pill" id="clock">조회 시각 준비 중</span>
+          </div>
+        </header>
+        <section class="hero">
+          <div>
+            <span class="eyebrow">single page · local preview · demo only</span>
+            <h1>여신심사 보조를, 한 장으로.</h1>
+            <p class="lede">공개 상장사명을 입력하면, 가상의 재무 평가 시나리오를 생성해 심사 포인트를 빠르게 훑어볼 수 있는 데모 페이지입니다. 실제 심사결정이나 외부 데이터 조회는 하지 않습니다.</p>
+          </div>
+          <div class="aside">
+            <article class="card">
+              <div class="label">Scope</div>
+              <strong>업무 범위는 공개 상장사 데모로 제한하고, KRX 연동은 제외합니다.</strong>
+              <p>실데이터 연결은 하지 않으며, 공개 상장사명 입력 시 가상 결과만 표시합니다. 이후 Vercel 배포는 별도 단계로 진행할 수 있게 분리해 두었습니다.</p>
+            </article>
+            <article class="card">
+              <div class="label">Output</div>
+              <strong>재무표 자리와 평가 카드 자리를 분리해 심사 흐름을 한눈에 보이게 합니다.</strong>
+              <p>결과 영역은 placeholder가 아니라 실제 데모용 요약값으로 채워집니다. 다만 모두 합성 데이터이며, 외부 API 키는 사용하지 않습니다.</p>
+            </article>
+          </div>
+        </section>
+        <section class="workspace">
+          <div class="search">
+            <div class="field">
+              <label for="companyName">공개 상장사명 입력</label>
+              <div class="input-wrap"><input id="companyName" placeholder="예: 삼성생명, 삼성전자, 현대차" value="삼성생명" autocomplete="off" /></div>
+              <div class="status"><span>입력값은 데모 생성에만 사용되며 외부 조회로 이어지지 않습니다.</span><span><strong id="companyEcho">삼성생명</strong> 기준으로 결과를 보여줍니다.</span></div>
+            </div>
+            <button class="button" id="evaluateBtn" type="button">심층 평가</button>
+          </div>
+          <div class="results">
+            <section class="result-card">
+              <div class="result-head"><div><h2>재무표 자리</h2><span>가상 데모 데이터</span></div><span id="tableHint">입력 후 평가를 누르면 갱신됩니다</span></div>
+              <p class="mini-note">공개 상장사 기준의 요약 재무정보를 배치할 자리입니다. 실제 값이 아닌 합성 지표로만 채워집니다.</p>
+              <div class="table">
+                <div class="headrow"><div>항목</div><div>전년</div><div>당기</div><div>변화</div><div>판단</div></div>
+                <div class="row" id="rowRevenue"><div class="label">매출</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div></div>
+                <div class="row" id="rowDebt"><div class="label">부채비율</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div></div>
+                <div class="row" id="rowMargin"><div class="label">영업이익률</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div></div>
+                <div class="row" id="rowCash"><div class="label">현금흐름</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div><div class="muted-pill">대기</div></div>
+              </div>
+              <p class="footer-note">이 영역은 시각적 배치용입니다. 외부 금융 API 없이 로컬에서만 구성됩니다.</p>
+            </section>
+            <section class="result-card">
+              <div class="result-head"><div><h2>평가 카드 자리</h2><span>심층 평가 요약</span></div><span id="cardHint">대기 중</span></div>
+              <p class="mini-note">심사 보조용 카드로, 위험요인과 근거를 짧게 보여주는 영역입니다. 실제 승인/거절은 사람이 확정하는 전제입니다.</p>
+              <div class="stack" id="cardStack">
+                <article class="assessment">
+                  <div class="tag">demo summary</div>
+                  <h3>분석을 실행하면 여기 카드들이 채워집니다.</h3>
+                  <p>공개 상장사명을 입력하고 심층 평가를 누르면, 합성 재무지표와 판정 코멘트가 표시됩니다.</p>
+                </article>
+              </div>
+              <p class="footer-note">결과는 합성 데이터이며 실제 기업공시나 KRX 조회를 대체하지 않습니다.</p>
+            </section>
+          </div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const companyInput = document.getElementById('companyName');
+      const companyEcho = document.getElementById('companyEcho');
+      const evaluateBtn = document.getElementById('evaluateBtn');
+      const cardStack = document.getElementById('cardStack');
+      const cardHint = document.getElementById('cardHint');
+      const tableHint = document.getElementById('tableHint');
+      const clock = document.getElementById('clock');
+      const rows = {
+        revenue: document.getElementById('rowRevenue'),
+        debt: document.getElementById('rowDebt'),
+        margin: document.getElementById('rowMargin'),
+        cash: document.getElementById('rowCash'),
+      };
+      const safe = (s) => (s || '').trim() || '삼성생명';
+      const hash = (v) => { let h = 0; for (const ch of v) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h || 97; };
+      const money = (n) => `${n.toLocaleString('ko-KR')}억`;
+      const pct = (n) => `${n.toFixed(1)}%`;
+      const scoreLabel = (s) => s >= 72 ? '양호' : s >= 55 ? '보통' : '주의';
+      const tone = (s) => s >= 72 ? 'good' : s >= 55 ? 'warn' : 'warn';
+      function buildMock(company) {
+        const seed = hash(company);
+        const revenuePrev = 3800 + (seed % 6200) - 240 + (seed % 520);
+        const revenueCurr = revenuePrev + 180 + (seed % 360);
+        const debtPrev = 72 + (seed % 58);
+        const debtCurr = Math.max(38, debtPrev - (seed % 14) + 4);
+        const marginPrev = 4.1 + ((seed >> 2) % 72) / 10;
+        const marginCurr = Math.max(2.4, marginPrev - ((seed >> 4) % 18) / 10 + 1.2);
+        const cashPrev = 260 + (seed % 640);
+        const cashCurr = Math.max(180, cashPrev - 30 + (seed % 240));
+        const score = Math.max(41, Math.min(91, 52 + (seed % 28) + Math.round((marginCurr - 4) * 2)));
+        return { revenuePrev, revenueCurr, debtPrev, debtCurr, marginPrev, marginCurr, cashPrev, cashCurr, score, signal: scoreLabel(score) };
+      }
+      function setRow(node, values, klass) {
+        node.innerHTML = `<div class="label">${values.label}</div><div>${values.prev}</div><div>${values.curr}</div><div>${values.change}</div><div class="${klass}"><span class="value">${values.judgement}</span></div>`;
+      }
+      function render(company) {
+        const name = safe(company);
+        const data = buildMock(name);
+        const now = new Date();
+        const timeText = now.toLocaleString('ko-KR', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' });
+        companyEcho.textContent = name;
+        tableHint.textContent = `${timeText} 갱신`;
+        cardHint.textContent = `${data.score}점 · ${data.signal}`;
+        clock.textContent = `조회 시각 ${timeText}`;
+        setRow(rows.revenue, { label:'매출', prev: money(data.revenuePrev), curr: money(data.revenueCurr), change: '+4.0%', judgement:'증가' }, 'good');
+        setRow(rows.debt, { label:'부채비율', prev: pct(data.debtPrev), curr: pct(data.debtCurr), change: '+3.0p', judgement: data.debtCurr <= 120 ? '통제 가능' : '점검 필요' }, data.debtCurr <= 120 ? 'good' : 'warn');
+        setRow(rows.margin, { label:'영업이익률', prev: pct(data.marginPrev), curr: pct(data.marginCurr), change: '+0.9p', judgement: data.marginCurr >= 6 ? '견조' : '확인' }, data.marginCurr >= 6 ? 'good' : 'warn');
+        setRow(rows.cash, { label:'현금흐름', prev: money(data.cashPrev), curr: money(data.cashCurr), change: '+79억', judgement: data.cashCurr >= 300 ? '여유' : '보수적' }, data.cashCurr >= 300 ? 'good' : 'warn');
+        cardStack.innerHTML = `
+          <article class="assessment">
+            <div class="tag">overall view</div>
+            <h3>${name} 기준 종합 평가: ${data.signal}</h3>
+            <p>합성 점수 <strong>${data.score}점</strong>으로 표시됩니다. 실제 공시값이 아닌 데모용 계산 결과이며, 공개 상장사 입력을 전제로 한 시각적 샘플입니다.</p>
+            <div class="metrics">
+              <div class="metric good"><div class="key">매출 추세</div><span class="value">상승</span></div>
+              <div class="metric ${data.debtCurr <= 120 ? 'good' : 'warn'}"><div class="key">부채 통제</div><span class="value">${data.debtCurr <= 120 ? '양호' : '점검'}</span></div>
+              <div class="metric ${data.marginCurr >= 6 ? 'good' : 'warn'}"><div class="key">수익성</div><span class="value">${data.marginCurr >= 6 ? '견조' : '보완'}</span></div>
+              <div class="metric ${data.cashCurr >= 300 ? 'good' : 'warn'}"><div class="key">현금 여력</div><span class="value">${data.cashCurr >= 300 ? '여유' : '관리'}</span></div>
+            </div>
+          </article>
+          <article class="assessment">
+            <div class="tag">review note</div>
+            <h3>담당자 확인 포인트</h3>
+            <p>1) 가상의 평가점수이므로 실제 여신 승인 판단에 사용하지 않음<br/>2) 입력 회사가 공개 상장사인지 담당자가 별도 확인<br/>3) 외부 조회가 필요한 항목은 이후 별도 워크플로우로 분리</p>
+          </article>
+          <article class="assessment">
+            <div class="tag">risk flag</div>
+            <h3>${data.signal === '주의' ? '보수 검토 권장' : data.signal === '보통' ? '중간 수준 검토' : '빠른 검토 가능'}</h3>
+            <p>종합 시그널은 ${data.signal}입니다. 이 결과는 데모 시각화용이며, 실제 데이터 기반 판단이 아닙니다. 공개 상장사 입력만 허용하는 UI 예시입니다.</p>
+          </article>`;
+      }
+      companyInput.addEventListener('input', () => { companyEcho.textContent = safe(companyInput.value); });
+      companyInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); render(companyInput.value); } });
+      evaluateBtn.addEventListener('click', () => render(companyInput.value));
+      const t = () => { const now = new Date(); clock.textContent = `조회 시각 ${now.toLocaleString('ko-KR', { year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit' })}`; };
+      t(); render(companyInput.value); setInterval(t, 60000);
+    </script>
+  </body>
+</html>
