@@ -1,0 +1,12 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/vercel_agent_deploy/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/vercel_agent_deploy/$1"
+    }
+  ]
+}
