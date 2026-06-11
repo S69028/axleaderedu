@@ -223,15 +223,17 @@
         gap: 16px;
       }
 
-      .slot {
+      .recommend-card {
         min-height: 250px;
         padding: 18px;
         border-radius: 28px;
-        border: 1px dashed rgba(16, 17, 19, 0.18);
+        border: 1px solid rgba(16, 17, 19, 0.14);
         background:
-          linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.24)),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.26)),
           radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.46), transparent 36%);
-        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 18px 50px rgba(16, 17, 19, 0.05);
         display: flex;
         flex-direction: column;
         justify-content: space-between;
@@ -239,7 +241,7 @@
         overflow: hidden;
       }
 
-      .slot::before {
+      .recommend-card::before {
         content: "";
         position: absolute;
         inset: auto -15% -20% auto;
@@ -250,37 +252,73 @@
         pointer-events: none;
       }
 
-      .slot-number {
+      .card-kicker {
         font-size: 0.8rem;
         letter-spacing: 0.1em;
         text-transform: uppercase;
         color: var(--muted);
       }
 
-      .slot-body {
+      .card-body {
+        display: grid;
+        gap: 12px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        letter-spacing: -0.04em;
+        line-height: 1.35;
+      }
+
+      .card-main {
+        margin: 0;
+        font-size: 1.35rem;
+        line-height: 1.34;
+        letter-spacing: -0.05em;
+        font-weight: 600;
+      }
+
+      .card-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
         display: grid;
         gap: 10px;
       }
 
-      .slot-line {
-        height: 12px;
-        border-radius: 999px;
-        background: rgba(16, 17, 19, 0.06);
+      .card-list li {
+        padding: 10px 0;
+        border-top: 1px solid rgba(16, 17, 19, 0.08);
+        color: var(--muted);
+        line-height: 1.45;
       }
 
-      .slot-line.short {
-        width: 58%;
+      .card-list li strong {
+        display: block;
+        color: var(--ink);
+        font-weight: 600;
+        letter-spacing: -0.03em;
       }
 
-      .slot-line.mid {
-        width: 76%;
+      .card-list li span {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.88rem;
       }
 
-      .slot-line.long {
-        width: 92%;
+      .card-source {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+        margin-top: 14px;
       }
 
-      .slot-tag {
+      .card-tag {
         display: inline-flex;
         align-items: center;
         width: fit-content;
@@ -351,7 +389,7 @@
           grid-template-columns: 1fr;
         }
 
-        .slot {
+        .recommend-card {
           min-height: 180px;
         }
 
@@ -405,49 +443,89 @@
           </div>
 
           <div class="card-grid">
-            <article class="slot" aria-label="추천 카드 01">
-              <div class="slot-number">01</div>
-              <div class="slot-body">
-                <div class="slot-line long"></div>
-                <div class="slot-line mid"></div>
-                <div class="slot-line short"></div>
+            <article class="recommend-card" aria-label="출근길 추천">
+              <div class="card-kicker">01 / 출근길</div>
+              <div class="card-body">
+                <h3 class="card-title">강남역 실시간 도착</h3>
+                <p class="card-main">2호선 · 상행 · 신사행 - 신논현방면</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>강남 도착</strong>
+                    <span>바로 진입 예정</span>
+                  </li>
+                  <li>
+                    <strong>2분 30초 후</strong>
+                    <span>2호선 · 외선 · 성수행 - 역삼방면</span>
+                  </li>
+                </ul>
               </div>
-              <div class="slot-tag">카드 자리</div>
+              <div class="card-source">
+                <span>출처: 서울 열린데이터광장 / 실시간 지하철 도착정보</span>
+                <span>조회 시각: 2026-06-11 13:34 KST</span>
+              </div>
+              <div class="card-tag">실시간</div>
             </article>
 
-            <article class="slot" aria-label="추천 카드 02">
-              <div class="slot-number">02</div>
-              <div class="slot-body">
-                <div class="slot-line mid"></div>
-                <div class="slot-line long"></div>
-                <div class="slot-line short"></div>
+            <article class="recommend-card" aria-label="어제 한 경기">
+              <div class="card-kicker">02 / 어제 한 경기</div>
+              <div class="card-body">
+                <h3 class="card-title">kbo-results 조회 결과</h3>
+                <p class="card-main">(더미) 실제 조회 실패로 예시 문구를 표시합니다.</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>2026-06-10</strong>
+                    <span>어제 KBO 결과는 패키지 의존성 제약으로 불러오지 못했습니다.</span>
+                  </li>
+                </ul>
               </div>
-              <div class="slot-tag">카드 자리</div>
+              <div class="card-source">
+                <span>출처: kbo-results 설치됨 / kbo-game 실행 실패</span>
+                <span>조회 시각: 2026-06-11 13:34 KST</span>
+              </div>
+              <div class="card-tag">더미</div>
             </article>
 
-            <article class="slot" aria-label="추천 카드 03">
-              <div class="slot-number">03</div>
-              <div class="slot-body">
-                <div class="slot-line long"></div>
-                <div class="slot-line short"></div>
-                <div class="slot-line mid"></div>
+            <article class="recommend-card" aria-label="오늘의 지표">
+              <div class="card-kicker">03 / 오늘의 지표</div>
+              <div class="card-body">
+                <h3 class="card-title">KOSIS 소비자물가지수</h3>
+                <p class="card-main">(더미) 프록시 조회 실패로 대표 지표 자리를 비워두었습니다.</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>소비자물가지수(2020=100)</strong>
+                    <span>공식 수치 조회 실패로 더미 표기</span>
+                  </li>
+                </ul>
               </div>
-              <div class="slot-tag">카드 자리</div>
+              <div class="card-source">
+                <span>출처: KOSIS / DT_1J22003</span>
+                <span>조회 시각: 2026-06-11 13:34 KST</span>
+              </div>
+              <div class="card-tag">더미</div>
             </article>
 
-            <article class="slot" aria-label="추천 카드 04">
-              <div class="slot-number">04</div>
-              <div class="slot-body">
-                <div class="slot-line short"></div>
-                <div class="slot-line long"></div>
-                <div class="slot-line mid"></div>
+            <article class="recommend-card" aria-label="건강 한 줄">
+              <div class="card-kicker">04 / 건강 한 줄</div>
+              <div class="card-body">
+                <h3 class="card-title">외부 호출 없이 고정 문구</h3>
+                <p class="card-main">오늘은 물 한 컵과 5분 스트레칭만 해도 몸이 훨씬 가벼워집니다.</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>추천 액션</strong>
+                    <span>짧게 걷고, 어깨를 한 번 크게 풀어주세요.</span>
+                  </li>
+                </ul>
               </div>
-              <div class="slot-tag">카드 자리</div>
+              <div class="card-source">
+                <span>출처: EMMAS editorial / static copy</span>
+                <span>조회 시각: 상시 고정</span>
+              </div>
+              <div class="card-tag">고정</div>
             </article>
           </div>
 
           <p class="footer-note">
-            이 상태에서는 카드 내용이 비어 있으므로, 다음 단계에서 상품명, 이미지, 가격, 짧은 설명을 넣으면 바로 운영형 랜딩으로 확장할 수 있습니다.
+            실시간 데이터가 실패하면 카드 내에 `(더미)` 문구를 유지해 화면이 항상 완성형으로 보이도록 했습니다.
           </p>
         </section>
       </div>
@@ -461,6 +539,7 @@
           year: "numeric",
           month: "2-digit",
           day: "2-digit",
+          timeZone: "Asia/Seoul",
         }).format(today);
         dateEl.textContent = formatted.replace(/\s/g, "");
       })();

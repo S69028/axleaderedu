@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EMMAS | 오늘의 추천</title>
+    <style>
+      :root {
+        --bg: #ece5dd;
+        --panel: rgba(255, 255, 255, 0.46);
+        --ink: #101113;
+        --muted: rgba(16, 17, 19, 0.62);
+        --line: rgba(16, 17, 19, 0.12);
+        --line-strong: rgba(16, 17, 19, 0.22);
+        --accent: #2e79ff;
+        --accent-soft: #f2b26a;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background:
+          radial-gradient(circle at 16% 18%, rgba(255, 255, 255, 0.92), transparent 22%),
+          radial-gradient(circle at 82% 14%, rgba(46, 121, 255, 0.12), transparent 18%),
+          radial-gradient(circle at 70% 72%, rgba(242, 178, 106, 0.14), transparent 19%),
+          linear-gradient(180deg, #f2ebe3 0%, #e8dfd3 100%);
+        color: var(--ink);
+        overflow-x: hidden;
+      }
+
+      body {
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      .page {
+        position: relative;
+        min-height: 100vh;
+        padding: 18px 18px 24px;
+        isolation: isolate;
+      }
+
+      .page::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 50% 12%, rgba(255, 255, 255, 0.48), transparent 28%),
+          radial-gradient(circle at 48% 55%, rgba(255, 255, 255, 0.22), transparent 36%);
+        z-index: -1;
+      }
+
+      .shell {
+        width: min(1440px, calc(100% - 4px));
+        margin: 0 auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 8px 2px 18px;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: clamp(1rem, 1.5vw, 1.4rem);
+        font-weight: 600;
+        letter-spacing: -0.06em;
+      }
+
+      .brand-mark {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--ink);
+        box-shadow: 0 0 0 6px rgba(16, 17, 19, 0.06);
+      }
+
+      .topbar .meta {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        color: var(--muted);
+        font-size: 0.86rem;
+        letter-spacing: 0.02em;
+      }
+
+      .meta-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.26);
+        backdrop-filter: blur(10px);
+      }
+
+      .hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(260px, 0.85fr);
+        gap: 28px;
+        align-items: start;
+        padding: 18px 0 12px;
+      }
+
+      .hero-copy {
+        position: relative;
+        min-height: 34vh;
+        padding: clamp(16px, 2vw, 26px) 0 6px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.34);
+        backdrop-filter: blur(12px);
+        color: var(--muted);
+        font-size: 0.84rem;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        margin: 18px 0 12px;
+        font-size: clamp(3rem, 7vw, 7.6rem);
+        line-height: 0.92;
+        letter-spacing: -0.09em;
+        font-weight: 600;
+        max-width: 9ch;
+      }
+
+      .hero .lede {
+        margin: 0;
+        max-width: 34ch;
+        color: var(--muted);
+        font-size: clamp(1rem, 1.5vw, 1.2rem);
+        line-height: 1.6;
+      }
+
+      .hero-aside {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+        padding-top: 8px;
+      }
+
+      .info-card {
+        padding: 18px 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 24px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.58), rgba(255, 255, 255, 0.34)),
+          radial-gradient(circle at 20% 20%, rgba(46, 121, 255, 0.08), transparent 30%);
+        box-shadow: 0 18px 50px rgba(16, 17, 19, 0.06);
+      }
+
+      .info-card .label {
+        color: var(--muted);
+        font-size: 0.78rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .info-card strong {
+        display: block;
+        margin-top: 10px;
+        font-size: 1.15rem;
+        line-height: 1.45;
+        letter-spacing: -0.04em;
+      }
+
+      .info-card p {
+        margin: 12px 0 0;
+        color: var(--muted);
+        line-height: 1.6;
+        font-size: 0.95rem;
+      }
+
+      .cards-section {
+        margin-top: 12px;
+        padding-top: 8px;
+      }
+
+      .section-head {
+        display: flex;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 14px;
+      }
+
+      .section-head h2 {
+        margin: 0;
+        font-size: clamp(1.3rem, 2vw, 1.8rem);
+        letter-spacing: -0.05em;
+        font-weight: 600;
+      }
+
+      .section-head span {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .recommend-card {
+        min-height: 250px;
+        padding: 18px;
+        border-radius: 28px;
+        border: 1px solid rgba(16, 17, 19, 0.14);
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.26)),
+          radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.46), transparent 36%);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.55),
+          0 18px 50px rgba(16, 17, 19, 0.05);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .recommend-card::before {
+        content: "";
+        position: absolute;
+        inset: auto -15% -20% auto;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(46, 121, 255, 0.06), transparent 68%);
+        pointer-events: none;
+      }
+
+      .card-kicker {
+        font-size: 0.8rem;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .card-body {
+        display: grid;
+        gap: 12px;
+      }
+
+      .card-title {
+        margin: 0;
+        font-size: 1.1rem;
+        letter-spacing: -0.04em;
+        line-height: 1.35;
+      }
+
+      .card-main {
+        margin: 0;
+        font-size: 1.35rem;
+        line-height: 1.34;
+        letter-spacing: -0.05em;
+        font-weight: 600;
+      }
+
+      .card-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        display: grid;
+        gap: 10px;
+      }
+
+      .card-list li {
+        padding: 10px 0;
+        border-top: 1px solid rgba(16, 17, 19, 0.08);
+        color: var(--muted);
+        line-height: 1.45;
+      }
+
+      .card-list li strong {
+        display: block;
+        color: var(--ink);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+
+      .card-list li span {
+        display: block;
+        margin-top: 4px;
+        font-size: 0.88rem;
+      }
+
+      .card-source {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 0.76rem;
+        line-height: 1.4;
+        letter-spacing: 0.01em;
+        margin-top: 14px;
+      }
+
+      .card-tag {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        color: var(--muted);
+        font-size: 0.82rem;
+        background: rgba(255, 255, 255, 0.32);
+      }
+
+      .footer-note {
+        margin-top: 16px;
+        color: var(--muted);
+        font-size: 0.92rem;
+        line-height: 1.6;
+      }
+
+      .orbit {
+        position: absolute;
+        inset: 8px auto auto 52%;
+        width: min(46vw, 620px);
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 1px dashed rgba(16, 17, 19, 0.08);
+        pointer-events: none;
+        transform: translateX(-50%);
+        z-index: -1;
+      }
+
+      .orbit::after {
+        content: "";
+        position: absolute;
+        inset: 4.5%;
+        border-radius: 50%;
+        border: 1px dashed rgba(16, 17, 19, 0.06);
+      }
+
+      @media (max-width: 1100px) {
+        .hero {
+          grid-template-columns: 1fr;
+        }
+
+        .hero-aside {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        .card-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 720px) {
+        .topbar {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        .topbar .meta {
+          justify-content: flex-start;
+        }
+
+        .hero-aside {
+          grid-template-columns: 1fr;
+        }
+
+        .card-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .recommend-card {
+          min-height: 180px;
+        }
+
+        .section-head {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <div class="shell">
+        <header class="topbar">
+          <div class="brand"><span class="brand-mark" aria-hidden="true"></span>EMMAS</div>
+          <div class="meta">
+            <div class="meta-pill">Today's Recommendation</div>
+            <div class="meta-pill" id="today-date">2026. 06. 11</div>
+          </div>
+        </header>
+
+        <section class="hero" aria-labelledby="hero-title">
+          <div class="orbit" aria-hidden="true"></div>
+          <div class="hero-copy">
+            <div class="eyebrow">EMMAS / curated daily picks</div>
+            <h1 id="hero-title">오늘의 추천</h1>
+            <p class="lede">
+              오늘 가장 먼저 볼 만한 것만 골라 정리한 EMMAS의 데일리 랜딩입니다.
+              아래 슬롯에는 나중에 카드 이미지, 설명, 가격 또는 짧은 문구를 채워 넣을 수 있습니다.
+            </p>
+          </div>
+
+          <aside class="hero-aside" aria-label="Today summary">
+            <div class="info-card">
+              <div class="label">핵심 한 줄</div>
+              <strong>오늘의 추천은 비어 있어도, 구조만으로 읽히도록 설계했습니다.</strong>
+              <p>카드 콘텐츠가 아직 없어도 헤더, 날짜, 슬롯 구성이 한 화면에서 분명하게 보이도록 잡았습니다.</p>
+            </div>
+            <div class="info-card">
+              <div class="label">브랜드 톤</div>
+              <strong>조용한 편집 감도 + 가벼운 프리미엄 무드</strong>
+              <p>EMMAS의 첫 인상을 살리기 위해 여백, 얇은 라인, 유리질 패널을 중심으로 구성했습니다.</p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="cards-section" aria-labelledby="cards-title">
+          <div class="section-head">
+            <h2 id="cards-title">추천 카드 자리</h2>
+            <span>4 slots / empty state</span>
+          </div>
+
+          <div class="card-grid">
+            <article class="recommend-card" aria-label="출근길 추천">
+              <div class="card-kicker">01 / 출근길</div>
+              <div class="card-body">
+                <h3 class="card-title">강남역 실시간 도착</h3>
+                <p class="card-main">2호선 · 상행 · 신사행 - 신논현방면</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>강남 도착</strong>
+                    <span>바로 진입 예정</span>
+                  </li>
+                  <li>
+                    <strong>2분 30초 후</strong>
+                    <span>2호선 · 외선 · 성수행 - 역삼방면</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="card-source">
+                <span>출처: 서울 열린데이터광장 / 실시간 지하철 도착정보</span>
+                <span>조회 시각: 2026-06-11 13:34 KST</span>
+              </div>
+              <div class="card-tag">실시간</div>
+            </article>
+
+            <article class="recommend-card" aria-label="어제 한 경기">
+              <div class="card-kicker">02 / 어제 한 경기</div>
+              <div class="card-body">
+                <h3 class="card-title">kbo-results 조회 결과</h3>
+                <p class="card-main">(더미) 실제 조회 실패로 예시 문구를 표시합니다.</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>2026-06-10</strong>
+                    <span>어제 KBO 결과는 패키지 의존성 제약으로 불러오지 못했습니다.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="card-source">
+                <span>출처: kbo-results 설치됨 / kbo-game 실행 실패</span>
+                <span>조회 시각: 2026-06-11 13:34 KST</span>
+              </div>
+              <div class="card-tag">더미</div>
+            </article>
+
+            <article class="recommend-card" aria-label="오늘의 지표">
+              <div class="card-kicker">03 / 오늘의 지표</div>
+              <div class="card-body">
+                <h3 class="card-title">KOSIS 소비자물가지수</h3>
+                <p class="card-main">(더미) 프록시 조회 실패로 대표 지표 자리를 비워두었습니다.</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>소비자물가지수(2020=100)</strong>
+                    <span>공식 수치 조회 실패로 더미 표기</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="card-source">
+                <span>출처: KOSIS / DT_1J22003</span>
+                <span>조회 시각: 2026-06-11 13:34 KST</span>
+              </div>
+              <div class="card-tag">더미</div>
+            </article>
+
+            <article class="recommend-card" aria-label="건강 한 줄">
+              <div class="card-kicker">04 / 건강 한 줄</div>
+              <div class="card-body">
+                <h3 class="card-title">외부 호출 없이 고정 문구</h3>
+                <p class="card-main">오늘은 물 한 컵과 5분 스트레칭만 해도 몸이 훨씬 가벼워집니다.</p>
+                <ul class="card-list">
+                  <li>
+                    <strong>추천 액션</strong>
+                    <span>짧게 걷고, 어깨를 한 번 크게 풀어주세요.</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="card-source">
+                <span>출처: EMMAS editorial / static copy</span>
+                <span>조회 시각: 상시 고정</span>
+              </div>
+              <div class="card-tag">고정</div>
+            </article>
+          </div>
+
+          <p class="footer-note">
+            실시간 데이터가 실패하면 카드 내에 `(더미)` 문구를 유지해 화면이 항상 완성형으로 보이도록 했습니다.
+          </p>
+        </section>
+      </div>
+    </main>
+
+    <script>
+      (() => {
+        const dateEl = document.getElementById("today-date");
+        const today = new Date();
+        const formatted = new Intl.DateTimeFormat("ko-KR", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          timeZone: "Asia/Seoul",
+        }).format(today);
+        dateEl.textContent = formatted.replace(/\s/g, "");
+      })();
+    </script>
+  </body>
+</html>
