@@ -216,3 +216,26 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+.env
+.env.*
+
+# Secrets and credentials
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.cer
+*.der
+
+# Personal data and sensitive documents
+*개인정보*
+*주민등록*
+*주민번호*
+*신분증*
+*민감정보*
+*resident*
+*personal-data*
