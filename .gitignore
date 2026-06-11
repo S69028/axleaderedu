@@ -219,6 +219,7 @@ __marimo__/
 
 .env
 .env.*
+.worktrees/
 
 # Secrets and credentials
 *.key
